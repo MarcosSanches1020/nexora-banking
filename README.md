@@ -128,7 +128,15 @@ Hoje o compose sobe o Postgres do `customers`. Os outros serviços entram confor
 cp .env.example .env.local        # preencha usuário e senha
 docker compose --env-file .env.local up -d
 docker compose --env-file .env.local ps   # customers-db (healthy) na porta 5501
+docker compose --env-file .env.local exec customers-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+docker compose --env-file .env.local down # para os containers; o volume com os dados fica
 ```
 
+**Todo** comando `docker compose` leva `--env-file .env.local`, inclusive `ps`, `exec` e
+`down`: o compose exige `CUSTOMERS_DB_USER` e `CUSTOMERS_DB_PASSWORD` em qualquer comando,
+não só no `up`, e sozinho ele só lê um arquivo chamado `.env`, nunca o `.env.local`.
+
 O serviço em si roda a partir do [nexora-customers](https://github.com/MarcosSanches1020/nexora-customers)
-(Java 25), lendo as mesmas variáveis do `.env.local`.
+(Java 25). Ele não lê o `.env.local` sozinho: as mesmas variáveis precisam estar carregadas
+no ambiente do processo (run config do IntelliJ apontando para o `.env.local` como env file,
+ou o shell). Se faltar alguma, ou estiver vazia, a aplicação para no boot dizendo qual.
