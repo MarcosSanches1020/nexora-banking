@@ -1,12 +1,18 @@
 {
   "realm": "nexora",
   "enabled": true,
+  "displayName": "NexoraBanking",
+  "displayNameHtml": "NexoraBanking",
+  "loginTheme": "nexora",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["pt-BR"],
+  "defaultLocale": "pt-BR",
   "registrationAllowed": true,
   "registrationEmailAsUsername": true,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "verifyEmail": false,
-  "passwordPolicy": "length(8) and digits(1) and notEmail",
+  "passwordPolicy": "length(8) and lowerCase(1) and upperCase(1) and digits(1) and specialChars(1) and notEmail",
   "clients": [
     {
       "clientId": "nexora-web",
