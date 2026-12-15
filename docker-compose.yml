@@ -25,5 +25,26 @@ services:
       retries: 10
       start_period: 10s
 
+  keycloak:
+    # Versao conferida no GitHub release e no quay.io em 15/12; DECISOES.md, "Keycloak local: etapa 2 do login".
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USERNAME:?defina KEYCLOAK_ADMIN_USERNAME no .env.local}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?defina KEYCLOAK_ADMIN_PASSWORD no .env.local}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8180:8080"
+    volumes:
+      # Sem volume de dados: o H2 do start-dev morre com o container; o realm volta pelo import.
+      - ./keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      # A imagem nao tem curl nem grep: so bash puro na porta de gerenciamento (9000).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r status_line <&3 && [[ $$status_line == *' 200 '* ]]"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
 volumes:
   customers-db-data:
