@@ -140,23 +140,25 @@ qualquer comando, não só no `up`, e sozinho ele só lê um arquivo chamado `.e
 
 ### Keycloak: criar conta e entrar
 
-O Keycloak sobe em modo `start-dev` na porta **8180** e importa o realm `nexora` de
-[`keycloak/nexora-realm.json`](keycloak/nexora-realm.json) no boot. Nada é configurado à mão
-no console.
+O Keycloak sobe em modo `start-dev` na porta **8180**, importa o realm `nexora` de
+[`keycloak/realm/nexora-realm.json`](keycloak/realm/nexora-realm.json) no boot e usa o tema
+de login `nexora`, de [`keycloak/themes/nexora`](keycloak/themes/nexora). Nada é configurado à
+mão no console.
 
 | passo | o que fazer | o que deve acontecer |
 |---|---|---|
 | 1 | garantir `KEYCLOAK_ADMIN_USERNAME` e `KEYCLOAK_ADMIN_PASSWORD` no `.env.local` (nomes no `.env.example`) | sem elas, o `up` falha com `defina KEYCLOAK_ADMIN_... no .env.local` |
 | 2 | `docker compose --env-file .env.local up -d` | sobem `customers-db` e `keycloak` |
 | 3 | `docker compose --env-file .env.local ps` | `keycloak` em `healthy` (leva cerca de 1 minuto no primeiro boot) |
-| 4 | abrir [http://localhost:8180/realms/nexora/account](http://localhost:8180/realms/nexora/account) | tela de login do realm `nexora`, com o link **Register** |
-| 5 | clicar em **Register** | formulário só com **email**, senha e confirmação (sem username, sem nome) |
-| 6 | tentar as senhas `abc1234` (curta), `abcdefgh` (sem dígito) e a própria senha igual ao email | cada uma recusada com mensagem da política |
-| 7 | cadastrar com email e uma senha válida (8+ caracteres, ao menos 1 dígito, diferente do email) | entra direto na conta, sem pedir confirmação de email |
-| 8 | sair (menu do usuário, **Sign out**) e entrar de novo com o mesmo email e senha | login aceito |
+| 4 | abrir [http://localhost:8180/realms/nexora/account](http://localhost:8180/realms/nexora/account) | tela **Entrar na sua conta** em português, fundo escuro, logotipo N e "NexoraBanking", botão **Entrar** em ciano e o link **Criar conta** |
+| 5 | clicar em **Criar conta** | formulário só com **E-mail**, senha e confirmação (sem username, sem nome) e a lista **Sua senha precisa ter:** abaixo da senha |
+| 6 | digitar a senha aos poucos | cada item da lista troca de `○` para `✓` (e de cor) assim que é atendido |
+| 7 | tentar `Nexo#12` (curta), `nexora#2026` (sem maiúscula), `NEXORA#2026` (sem minúscula), `Nexora#Bank` (sem número), `Nexora2026` (sem especial) e a senha igual ao email | cada uma recusada pelo servidor com mensagem da política, mesmo ignorando a lista |
+| 8 | cadastrar com email e uma senha que marca os 6 itens (ex.: `Nexora#2026`) | entra direto na conta, sem pedir confirmação de email |
+| 9 | sair (menu do usuário, **Sair**) e entrar de novo com o mesmo email e senha | login aceito |
 
 Para o caso "senha igual ao email", o email precisa cumprir o resto da política: use algo
-como `teste1@nexora.dev` e a mesma string como senha.
+como `Teste.1@nexora.dev` e a mesma string como senha.
 
 O console de administração fica em [http://localhost:8180/admin](http://localhost:8180/admin),
 com o admin do `.env.local`.
@@ -169,7 +171,54 @@ docker compose --env-file .env.local up -d --force-recreate keycloak
 ```
 
 Se o realm já existe no banco, o import é pulado. Por isso, depois de editar o
-`nexora-realm.json`, é preciso recriar o container (comando acima) para a mudança valer.
+`nexora-realm.json` (política de senha, idioma, tema do realm), é preciso recriar o container
+(comando acima) para a mudança valer.
+
+### Tema de login `nexora`
+
+Herda o `keycloak.v2` (o tema padrão de login do Keycloak 26) e troca só CSS, imagens,
+mensagens e um script, sem sobrescrever nenhum template `.ftl`:
+
+| arquivo | o que faz |
+|---|---|
+| `login/theme.properties` | herda `keycloak.v2`, carrega o CSS e o script, fixa o modo escuro |
+| `login/resources/css/tokens.css` | cópia do `tokens.css` do NexoraBankingWeb: mude lá e copie aqui |
+| `login/resources/css/nexora.css` | aplica os tokens nos componentes do PatternFly 5 que o Keycloak usa |
+| `login/resources/img/` | logotipo e fundo, os mesmos da home |
+| `login/messages/messages_pt_BR.properties` | só os textos do Keycloak que ficam estranhos com email como login |
+| `login/resources/js/password-rules.js` | as regras da política de senha, num lugar só |
+| `login/resources/js/password-checklist.js` | monta a lista ao vivo no cadastro |
+
+Em `start-dev` o cache de tema fica desligado: CSS, JS e mensagens editados aparecem com F5,
+sem recriar o container. Mudou a pasta montada ou o realm? Aí recria.
+
+A lista no cadastro **espelha** a política do realm; quem recusa a senha é o servidor. Se a
+política mudar no `nexora-realm.json`, mude junto as constantes de `password-rules.js`. As
+regras têm teste, sem dependência nenhuma (Node 22+):
+
+```bash
+node --test keycloak/test/*.test.mjs
+```
+
+Contraste dos pares usados no tema (WCAG 2.x, mesmos tokens do guia de identidade):
+
+| frente / fundo | onde aparece | razão | mínimo |
+|---|---|---|---|
+| `text` / `surface-raised` | nome, título, texto do card | 15.33 | 4.5 |
+| `text-muted` / `surface-raised` | rótulos, rodapé do card | 8.55 | 4.5 |
+| `primary` / `surface-raised` | link | 6.17 | 4.5 |
+| `danger` / `surface-raised` | erro abaixo do campo | 6.75 | 4.5 |
+| `danger` / `surface-muted` | alerta de erro | 7.94 | 4.5 |
+| `text-muted` / `surface-muted` | lista de senha (pendente), botão desabilitado | 10.07 | 4.5 |
+| `success` / `surface-muted` | lista de senha (atendido) | 11.35 | 4.5 |
+| `on-primary` / `primary` | rótulo do botão primário | 7.26 | 4.5 |
+| `on-primary` / `primary-hover` | rótulo do botão em hover | 10.05 | 4.5 |
+| `primary` / `surface-raised` | botão primário contra o card | 6.17 | 3 |
+| `border-control` / `surface-raised` | borda do campo contra o card | 3.29 | 3 |
+| `focus` / `surface-raised` | anel de foco | 9.87 | 3 |
+
+O fundo com a imagem fica fora do card: todo texto cai em `surface-raised` ou `surface-muted`,
+cores lisas, então as razões acima valem em qualquer largura de tela.
 
 O serviço em si roda a partir do [nexora-customers](https://github.com/MarcosSanches1020/nexora-customers)
 (Java 25). Ele não lê o `.env.local` sozinho: as mesmas variáveis precisam estar carregadas

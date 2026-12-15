@@ -1,0 +1,229 @@
+html.login-pf {
+  --pf-v5-global--FontFamily--text: var(--font-family-base);
+  --pf-v5-global--FontFamily--heading: var(--font-family-base);
+  --pf-v5-global--Color--100: var(--color-text);
+  --pf-v5-global--Color--200: var(--color-text-muted);
+  --pf-v5-global--BackgroundColor--100: var(--color-surface-raised);
+  --pf-v5-global--BackgroundColor--200: var(--color-surface-muted);
+  --pf-v5-global--BackgroundColor--300: var(--color-surface-raised);
+  --pf-v5-global--BorderColor--100: var(--color-border);
+  --pf-v5-global--primary-color--100: var(--color-primary);
+  --pf-v5-global--active-color--100: var(--color-primary);
+  --pf-v5-global--link--Color: var(--color-primary);
+  --pf-v5-global--link--Color--hover: var(--color-primary-hover);
+  --pf-v5-global--danger-color--100: var(--color-danger);
+  --pf-v5-global--danger-color--200: var(--color-danger);
+  --pf-v5-global--success-color--100: var(--color-success);
+  --pf-v5-global--success-color--200: var(--color-success);
+  --pf-v5-global--warning-color--100: var(--color-warning);
+  --pf-v5-global--warning-color--200: var(--color-warning);
+  --keycloak-card-top-color: transparent;
+}
+
+html.login-pf body {
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent 75%),
+    url('../img/nexora-background.png') right top / cover no-repeat fixed,
+    var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-base);
+}
+
+html.login-pf .pf-v5-c-login__header {
+  margin: 0;
+  padding: var(--space-xl) var(--space-xl) 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface-raised);
+}
+
+html.login-pf .pf-v5-c-login__header .pf-v5-c-brand {
+  margin: 0;
+}
+
+/* !important only to beat the parent's own !important on this element. */
+html.login-pf #kc-header-wrapper {
+  color: var(--color-text) !important;
+  font-size: var(--font-size-subtitle);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: normal;
+  line-height: var(--line-height-tight);
+  text-transform: none;
+}
+
+html.login-pf #kc-header-wrapper::before {
+  content: "";
+  display: block;
+  width: var(--size-logo-hero);
+  height: var(--size-logo-hero);
+  margin: 0 auto var(--space-md);
+  background: url('../img/nexora-logo.jpg') center / contain no-repeat;
+  /* The JPG carries its own near-black square; lighten dissolves it into the dark card. */
+  mix-blend-mode: lighten;
+}
+
+html.login-pf .pf-v5-c-login__main {
+  margin: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: none;
+}
+
+html.login-pf .pf-v5-c-login__main-header {
+  border-top: none;
+}
+
+html.login-pf .pf-v5-c-title {
+  color: var(--color-text);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+html.login-pf .pf-v5-c-form__label-text,
+html.login-pf .pf-v5-c-check__label {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+html.login-pf .pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-form-control--Color: var(--color-text);
+  --pf-v5-c-form-control--before--BorderTopColor: var(--color-border-control);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--color-border-control);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--color-border-control);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--color-border-control);
+  --pf-v5-c-form-control--after--BorderBottomColor: var(--color-border-control);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--color-primary);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--color-primary);
+  --pf-v5-c-form-control--m-error--after--BorderBottomColor: var(--color-danger);
+  --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--color-surface-raised);
+}
+
+html.login-pf .pf-v5-c-form-control:focus-within,
+html.login-pf .pf-v5-c-button:focus-visible,
+html.login-pf a:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-width);
+}
+
+html.login-pf .pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: var(--radius-md);
+  --pf-v5-c-button--FontWeight: var(--font-weight-medium);
+  --pf-v5-c-button--disabled--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-button--disabled--Color: var(--color-text-muted);
+
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--color-primary);
+  --pf-v5-c-button--m-primary--Color: var(--color-on-primary);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--color-primary-hover);
+  --pf-v5-c-button--m-primary--hover--Color: var(--color-on-primary);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--color-primary-hover);
+  --pf-v5-c-button--m-primary--focus--Color: var(--color-on-primary);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--color-primary-hover);
+  --pf-v5-c-button--m-primary--active--Color: var(--color-on-primary);
+
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--color-secondary);
+  --pf-v5-c-button--m-secondary--Color: var(--color-text);
+  --pf-v5-c-button--m-secondary--after--BorderColor: transparent;
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--color-secondary);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--color-text);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--color-primary);
+  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--color-secondary);
+  --pf-v5-c-button--m-secondary--focus--Color: var(--color-text);
+  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--color-primary);
+
+  --pf-v5-c-button--m-control--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-button--m-control--Color: var(--color-text-muted);
+  --pf-v5-c-button--m-control--after--BorderTopColor: var(--color-border-control);
+  --pf-v5-c-button--m-control--after--BorderRightColor: var(--color-border-control);
+  --pf-v5-c-button--m-control--after--BorderBottomColor: var(--color-border-control);
+  --pf-v5-c-button--m-control--after--BorderLeftColor: var(--color-border-control);
+  --pf-v5-c-button--m-control--hover--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-button--m-control--hover--Color: var(--color-text);
+  --pf-v5-c-button--m-control--hover--after--BorderBottomColor: var(--color-primary);
+  --pf-v5-c-button--m-control--focus--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-button--m-control--focus--Color: var(--color-text);
+  --pf-v5-c-button--m-control--focus--after--BorderBottomColor: var(--color-primary);
+}
+
+html.login-pf .pf-v5-c-button.pf-m-primary:hover:enabled {
+  box-shadow: var(--glow-primary);
+}
+
+html.login-pf .pf-v5-c-alert {
+  --pf-v5-c-alert--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-alert--m-inline--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-alert--m-inline--m-danger--BackgroundColor: var(--color-surface-muted);
+  --pf-v5-c-alert--m-danger--BorderTopColor: var(--color-danger);
+  --pf-v5-c-alert--m-danger__icon--Color: var(--color-danger);
+  --pf-v5-c-alert--m-danger__title--Color: var(--color-danger);
+}
+
+html.login-pf .pf-v5-c-helper-text__item.pf-m-error {
+  --pf-v5-c-helper-text__item-icon--m-error--Color: var(--color-danger);
+  --pf-v5-c-helper-text__item-text--m-error--Color: var(--color-danger);
+  font-size: var(--font-size-caption);
+}
+
+html.login-pf .pf-v5-c-login__main-footer-band {
+  color: var(--color-text-muted);
+}
+
+.nexora-checklist {
+  margin: 0;
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: var(--font-size-caption);
+}
+
+.nexora-checklist__title {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.nexora-checklist__items {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nexora-checklist__item {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  color: var(--color-text-muted);
+}
+
+.nexora-checklist__item[data-met="true"] {
+  color: var(--color-success);
+}
+
+.nexora-checklist__icon {
+  flex: none;
+  width: 1em;
+  text-align: center;
+}
+
+.nexora-checklist__icon::before {
+  content: "○";
+}
+
+.nexora-checklist__item[data-met="true"] .nexora-checklist__icon::before {
+  content: "✓";
+}
+
+.nexora-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
