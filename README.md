@@ -13,7 +13,7 @@ Cada serviço tem o próprio banco de dados, e eles conversam por eventos.
 
 ```mermaid
 flowchart TB
-    WEB["<b>nexora-web</b><br/><i>internet banking</i>"]
+    WEB["<b>NexoraBankingWeb</b><br/><i>internet banking</i>"]
     KC["<b>Keycloak</b><br/><i>identidade · roles · JWT</i>"]
 
     WEB -->|autentica| KC
@@ -51,7 +51,7 @@ com os dados de que o consumidor precisa para decidir sozinho.
 | [nexora-customers](https://github.com/MarcosSanches1020/nexora-customers) | cadastro do cliente, KYC automático | 🚧 em construção |
 | [nexora-accounts](https://github.com/MarcosSanches1020/nexora-accounts) | conta, ledger em partida dobrada, cheque especial | 🔜 em breve |
 | [nexora-payments](https://github.com/MarcosSanches1020/nexora-payments) | transferência interna, PIX, orquestração | 🔜 em breve |
-| [nexora-web](https://github.com/MarcosSanches1020/nexora-web) | internet banking | 🔜 em breve |
+| [NexoraBankingWeb](https://github.com/MarcosSanches1020/NexoraBankingWeb) | internet banking | 🔜 em breve |
 
 ---
 
@@ -102,7 +102,7 @@ Flyway · Keycloak · Testcontainers · JUnit 5 · Docker Compose
 - [ ] `customers`: cadastro, KYC assíncrono, outbox
 - [ ] `accounts`: abertura de conta por evento, ledger, extrato
 - [ ] `payments`: transferência interna e PIX com SAGA
-- [ ] `nexora-web`: login, extrato e transferência
+- [ ] `NexoraBankingWeb`: login, extrato e transferência
 - [ ] **Fase 2: Open Finance**, com consentimento (criar, autorizar, revogar, expirar)
       expondo os dados do banco para terceiros
 
@@ -140,3 +140,7 @@ O serviço em si roda a partir do [nexora-customers](https://github.com/MarcosSa
 (Java 25). Ele não lê o `.env.local` sozinho: as mesmas variáveis precisam estar carregadas
 no ambiente do processo (run config do IntelliJ apontando para o `.env.local` como env file,
 ou o shell). Se faltar alguma, ou estiver vazia, a aplicação para no boot dizendo qual.
+
+Com o `customers` rodando, a API dele fica documentada no Swagger UI:
+[http://localhost:8101/swagger-ui.html](http://localhost:8101/swagger-ui.html)
+(o contrato OpenAPI em JSON: `http://localhost:8101/v3/api-docs`).
