@@ -1,0 +1,37 @@
+# ===== SEGREDOS - NUNCA COMMITAR =====
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== Node / Front =====
+node_modules/
+.next/
+dist/
+build/
+.turbo/
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# ===== SO =====
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ===== Logs / temporarios =====
+*.log
+logs/

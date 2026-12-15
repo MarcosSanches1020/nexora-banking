@@ -1,0 +1,29 @@
+# NexoraBanking - infraestrutura local de desenvolvimento.
+# Portas no host: DECISOES.md, "Esqueleto dos servicos: coordenadas e portas".
+# Credenciais vem do .env.local (fora do git):
+#   docker compose --env-file .env.local up -d
+name: nexora-banking
+
+services:
+  customers-db:
+    # Mesma imagem usada pelo Testcontainers nos testes do customers.
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${CUSTOMERS_DB_NAME:-customers}
+      POSTGRES_USER: ${CUSTOMERS_DB_USER:?defina CUSTOMERS_DB_USER no .env.local}
+      POSTGRES_PASSWORD: ${CUSTOMERS_DB_PASSWORD:?defina CUSTOMERS_DB_PASSWORD no .env.local}
+    ports:
+      - "5501:5432"
+    volumes:
+      # Postgres 18+ guarda os dados em /var/lib/postgresql/<major>/docker;
+      # o volume monta o diretorio pai.
+      - customers-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  customers-db-data:
