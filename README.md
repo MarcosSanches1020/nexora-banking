@@ -122,7 +122,8 @@ e um tech lead que despacha e revisa. O desenvolvedor humano decide escopo, apro
 
 ## Rodando localmente
 
-Hoje o compose sobe o Postgres do `customers`. Os outros serviços entram conforme nascem.
+Hoje o compose sobe o Postgres do `customers` e o Keycloak. Os outros serviços entram
+conforme nascem.
 
 ```bash
 cp .env.example .env.local        # preencha usuário e senha
@@ -133,8 +134,42 @@ docker compose --env-file .env.local down # para os containers; o volume com os 
 ```
 
 **Todo** comando `docker compose` leva `--env-file .env.local`, inclusive `ps`, `exec` e
-`down`: o compose exige `CUSTOMERS_DB_USER` e `CUSTOMERS_DB_PASSWORD` em qualquer comando,
-não só no `up`, e sozinho ele só lê um arquivo chamado `.env`, nunca o `.env.local`.
+`down`: o compose exige as credenciais do `.env.local` (Postgres e admin do Keycloak) em
+qualquer comando, não só no `up`, e sozinho ele só lê um arquivo chamado `.env`, nunca o
+`.env.local`. Se faltar alguma, o comando para dizendo qual.
+
+### Keycloak: criar conta e entrar
+
+O Keycloak sobe em modo `start-dev` na porta **8180** e importa o realm `nexora` de
+[`keycloak/nexora-realm.json`](keycloak/nexora-realm.json) no boot. Nada é configurado à mão
+no console.
+
+| passo | o que fazer | o que deve acontecer |
+|---|---|---|
+| 1 | garantir `KEYCLOAK_ADMIN_USERNAME` e `KEYCLOAK_ADMIN_PASSWORD` no `.env.local` (nomes no `.env.example`) | sem elas, o `up` falha com `defina KEYCLOAK_ADMIN_... no .env.local` |
+| 2 | `docker compose --env-file .env.local up -d` | sobem `customers-db` e `keycloak` |
+| 3 | `docker compose --env-file .env.local ps` | `keycloak` em `healthy` (leva cerca de 1 minuto no primeiro boot) |
+| 4 | abrir [http://localhost:8180/realms/nexora/account](http://localhost:8180/realms/nexora/account) | tela de login do realm `nexora`, com o link **Register** |
+| 5 | clicar em **Register** | formulário só com **email**, senha e confirmação (sem username, sem nome) |
+| 6 | tentar as senhas `abc1234` (curta), `abcdefgh` (sem dígito) e a própria senha igual ao email | cada uma recusada com mensagem da política |
+| 7 | cadastrar com email e uma senha válida (8+ caracteres, ao menos 1 dígito, diferente do email) | entra direto na conta, sem pedir confirmação de email |
+| 8 | sair (menu do usuário, **Sign out**) e entrar de novo com o mesmo email e senha | login aceito |
+
+Para o caso "senha igual ao email", o email precisa cumprir o resto da política: use algo
+como `teste1@nexora.dev` e a mesma string como senha.
+
+O console de administração fica em [http://localhost:8180/admin](http://localhost:8180/admin),
+com o admin do `.env.local`.
+
+**Recriar do zero.** O Keycloak usa o banco H2 interno do modo dev, sem volume: o realm volta
+do arquivo, os usuários de teste somem.
+
+```bash
+docker compose --env-file .env.local up -d --force-recreate keycloak
+```
+
+Se o realm já existe no banco, o import é pulado. Por isso, depois de editar o
+`nexora-realm.json`, é preciso recriar o container (comando acima) para a mudança valer.
 
 O serviço em si roda a partir do [nexora-customers](https://github.com/MarcosSanches1020/nexora-customers)
 (Java 25). Ele não lê o `.env.local` sozinho: as mesmas variáveis precisam estar carregadas
