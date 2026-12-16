@@ -25,6 +25,24 @@ services:
       retries: 10
       start_period: 10s
 
+  accounts-db:
+    # Banco por servico: container, volume e banco proprios, sem nada compartilhado com o customers.
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${ACCOUNTS_DB_NAME:-accounts}
+      POSTGRES_USER: ${ACCOUNTS_DB_USER:?defina ACCOUNTS_DB_USER no .env.local}
+      POSTGRES_PASSWORD: ${ACCOUNTS_DB_PASSWORD:?defina ACCOUNTS_DB_PASSWORD no .env.local}
+    ports:
+      - "5502:5432"
+    volumes:
+      - accounts-db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
   keycloak:
     # Versao conferida no GitHub release e no quay.io em 15/12; DECISOES.md, "Keycloak local: etapa 2 do login".
     image: quay.io/keycloak/keycloak:26.8.3
@@ -50,3 +68,4 @@ services:
 
 volumes:
   customers-db-data:
+  accounts-db-data:

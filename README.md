@@ -4,8 +4,8 @@ Banco digital construído como **ecossistema de microsserviços** em Java, Sprin
 Cada serviço tem o próprio banco de dados, e eles conversam por eventos.
 
 > **Status:** modelagem de `customers` e `accounts` concluída. Implementação em andamento,
-> guiada por TDD: o esqueleto do `customers` já roda. Este repositório é o **hub** do
-> projeto: arquitetura, decisões e o ambiente local.
+> guiada por TDD: o `customers` já cadastra e o esqueleto do `accounts` já roda. Este
+> repositório é o **hub** do projeto: arquitetura, decisões e o ambiente local.
 
 ---
 
@@ -49,7 +49,7 @@ com os dados de que o consumidor precisa para decidir sozinho.
 |---|---|---|
 | **nexora-banking** | hub: arquitetura, decisões, `docker-compose` | 📐 você está aqui |
 | [nexora-customers](https://github.com/MarcosSanches1020/nexora-customers) | cadastro do cliente, KYC automático | 🚧 em construção |
-| [nexora-accounts](https://github.com/MarcosSanches1020/nexora-accounts) | conta, ledger em partida dobrada, cheque especial | 🔜 em breve |
+| [nexora-accounts](https://github.com/MarcosSanches1020/nexora-accounts) | conta, ledger em partida dobrada, cheque especial | 🚧 em construção |
 | [nexora-payments](https://github.com/MarcosSanches1020/nexora-payments) | transferência interna, PIX, orquestração | 🔜 em breve |
 | [NexoraBankingWeb](https://github.com/MarcosSanches1020/NexoraBankingWeb) | internet banking | 🔜 em breve |
 
@@ -100,6 +100,7 @@ Flyway · Keycloak · Testcontainers · JUnit 5 · Docker Compose
 - [x] Modelagem de `customers` (6 tabelas) e `accounts` (7 tabelas)
 - [x] Esqueleto do `customers`: Spring Boot + Postgres + Flyway, testado com Testcontainers
 - [ ] `customers`: cadastro, KYC assíncrono, outbox
+- [x] Esqueleto do `accounts`: Spring Boot + Postgres próprio + Flyway, testado com Testcontainers
 - [ ] `accounts`: abertura de conta por evento, ledger, extrato
 - [ ] `payments`: transferência interna e PIX com SAGA
 - [ ] `NexoraBankingWeb`: login, extrato e transferência
@@ -122,14 +123,15 @@ e um tech lead que despacha e revisa. O desenvolvedor humano decide escopo, apro
 
 ## Rodando localmente
 
-Hoje o compose sobe o Postgres do `customers` e o Keycloak. Os outros serviços entram
-conforme nascem.
+Hoje o compose sobe o Postgres do `customers`, o Postgres do `accounts` e o Keycloak. Cada
+serviço tem container, volume e banco próprios. Os outros serviços entram conforme nascem.
 
 ```bash
 cp .env.example .env.local        # preencha usuário e senha
 docker compose --env-file .env.local up -d
-docker compose --env-file .env.local ps   # customers-db (healthy) na porta 5501
+docker compose --env-file .env.local ps   # customers-db na 5501 e accounts-db na 5502, ambos healthy
 docker compose --env-file .env.local exec customers-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+docker compose --env-file .env.local exec accounts-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 docker compose --env-file .env.local down # para os containers; o volume com os dados fica
 ```
 
@@ -148,7 +150,7 @@ mão no console.
 | passo | o que fazer | o que deve acontecer |
 |---|---|---|
 | 1 | garantir `KEYCLOAK_ADMIN_USERNAME` e `KEYCLOAK_ADMIN_PASSWORD` no `.env.local` (nomes no `.env.example`) | sem elas, o `up` falha com `defina KEYCLOAK_ADMIN_... no .env.local` |
-| 2 | `docker compose --env-file .env.local up -d` | sobem `customers-db` e `keycloak` |
+| 2 | `docker compose --env-file .env.local up -d` | sobem `customers-db`, `accounts-db` e `keycloak` |
 | 3 | `docker compose --env-file .env.local ps` | `keycloak` em `healthy` (leva cerca de 1 minuto no primeiro boot) |
 | 4 | abrir [http://localhost:8180/realms/nexora/account](http://localhost:8180/realms/nexora/account) | tela **Entrar na sua conta** em português, fundo escuro, logotipo N e "NexoraBanking", botão **Entrar** em ciano e o link **Criar conta** |
 | 5 | clicar em **Criar conta** | formulário só com **E-mail**, senha e confirmação (sem username, sem nome) e a lista **Sua senha precisa ter:** abaixo da senha |
@@ -228,3 +230,7 @@ ou o shell). Se faltar alguma, ou estiver vazia, a aplicação para no boot dize
 Com o `customers` rodando, a API dele fica documentada no Swagger UI:
 [http://localhost:8101/swagger-ui.html](http://localhost:8101/swagger-ui.html)
 (o contrato OpenAPI em JSON: `http://localhost:8101/v3/api-docs`).
+
+O `accounts` roda a partir do [nexora-accounts](https://github.com/MarcosSanches1020/nexora-accounts)
+da mesma forma, com as variáveis `ACCOUNTS_DB_*` do mesmo `.env.local`, na porta **8102**:
+Swagger UI em [http://localhost:8102/swagger-ui.html](http://localhost:8102/swagger-ui.html).
