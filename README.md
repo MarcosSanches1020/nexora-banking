@@ -137,7 +137,7 @@ pastas irmãs: `nexora-banking`, `nexora-customers`, `nexora-accounts` e `Nexora
 |---|---|---|
 | 1 | confere se o Docker está de pé | `docker info` |
 | 2 | `docker compose up -d --wait` | healthcheck de `customers-db`, `accounts-db` e `keycloak` |
-| 3 | `mvnw spring-boot:run` de cada API, numa janela com título | a porta da API abrir (8101, 8102) |
+| 3 | `mvnw spring-boot:run` de cada API, numa janela com título, com o JDK 25 | a porta da API abrir (8101, 8102) |
 | 4 | `npm run dev` do front | Vite na 8100 |
 
 O script lê o `.env.local` deste repositório só dentro do próprio processo: as janelas das APIs
@@ -146,6 +146,13 @@ que uma API exige, ele para dizendo o nome. Essas variáveis saem da sessão ant
 (o Vite não precisa delas) e em qualquer saída do script, inclusive falha e Ctrl+C. Ao sair, você
 volta para a pasta onde estava. Se a porta de uma API ou a 8100 do front já estiver ocupada (por
 exemplo, a API rodando no IntelliJ), ele para em vez de confundir a instância antiga com a nova.
+
+**JDK.** As APIs exigem JDK 25 (o `maven-enforcer` recusa versão mais antiga). Não precisa mexer
+no `JAVA_HOME`. O script usa o `JAVA_HOME` atual se ele já for 25. Se não for, procura um JDK 25
+pelo arquivo `release` em `%USERPROFILE%\.jdks` (onde o IntelliJ baixa) e em `Program Files\Java`,
+`Eclipse Adoptium`, `Microsoft` e `Amazon Corretto`. O passo 3 mostra qual JDK foi usado. Esse
+`JAVA_HOME` vale só para as janelas das APIs: a sessão volta ao `JAVA_HOME` de antes, e o do
+sistema não muda. Se não achar nenhum JDK 25, o script para dizendo onde procurou.
 
 **Serviço novo** (ex.: `payments`) é uma linha na lista `$SERVICOS` no topo do script. O banco dele
 entra no `docker-compose.yml`, que o script já sobe inteiro.

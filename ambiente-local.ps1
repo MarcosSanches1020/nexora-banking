@@ -18,6 +18,15 @@ $SERVICOS = @(
     @{ Nome = 'customers'; Pasta = 'nexora-customers'; Porta = 8101; Variaveis = @('CUSTOMERS_DB_USER', 'CUSTOMERS_DB_PASSWORD', 'CUSTOMERS_CPF_ENCRYPTION_KEY', 'CUSTOMERS_CPF_HASH_PEPPER') }
     @{ Nome = 'accounts'; Pasta = 'nexora-accounts'; Porta = 8102; Variaveis = @('ACCOUNTS_DB_USER', 'ACCOUNTS_DB_PASSWORD') }
 )
+# Igual ao java.version dos pom.xml: o maven-enforcer recusa JDK mais antigo.
+$VERSAO_DO_JAVA = 25
+$PASTAS_COM_JDK = @(
+    (Join-Path $env:USERPROFILE '.jdks')
+    (Join-Path $env:ProgramFiles 'Java')
+    (Join-Path $env:ProgramFiles 'Eclipse Adoptium')
+    (Join-Path $env:ProgramFiles 'Microsoft')
+    (Join-Path $env:ProgramFiles 'Amazon Corretto')
+)
 $PASTA_DO_FRONT = 'NexoraBankingWeb'
 $PORTA_DO_FRONT = 8100
 $PORTA_DO_KEYCLOAK = 8180
@@ -38,6 +47,7 @@ $pastaDoFront = Join-Path $raiz $PASTA_DO_FRONT
 $relogio = [Diagnostics.Stopwatch]::StartNew()
 # Rodado com .\, o script divide o processo com a sessao do Markin: o que entra aqui tem que sair.
 $variaveisCarregadas = New-Object System.Collections.Generic.List[string]
+$javaHomeDaSessao = $env:JAVA_HOME
 
 function Passo([string]$texto) { Write-Host "`n=== $texto ===" -ForegroundColor Cyan }
 function Falha([string]$texto) { throw $texto }
@@ -90,9 +100,38 @@ function ExigirVariaveisDosServicos {
     }
 }
 
+# Remove-Item e nao SetEnvironmentVariable(nome, $null): no PowerShell 7 este deixa a variavel vazia, sem apagar.
+function ApagarVariavel([string]$nome) {
+    Remove-Item -LiteralPath "Env:$nome" -ErrorAction SilentlyContinue
+}
+
 function EsquecerAmbiente {
-    foreach ($nome in $variaveisCarregadas) { [Environment]::SetEnvironmentVariable($nome, $null, 'Process') }
+    foreach ($nome in $variaveisCarregadas) { ApagarVariavel $nome }
     $variaveisCarregadas.Clear()
+}
+
+function VersaoDoJdk([string]$pasta) {
+    if (-not $pasta) { return $null }
+    $arquivoRelease = Join-Path $pasta 'release'
+    if (-not (Test-Path -LiteralPath $arquivoRelease)) { return $null }
+    $linha = Select-String -LiteralPath $arquivoRelease -Pattern '^JAVA_VERSION="(\d+)' | Select-Object -First 1
+    if (-not $linha) { return $null }
+    return [int]$linha.Matches[0].Groups[1].Value
+}
+
+function LocalizarJdk([int]$versao, [string]$javaHomeAtual, [string[]]$pastasDeBusca) {
+    if ((VersaoDoJdk $javaHomeAtual) -eq $versao) { return $javaHomeAtual }
+    foreach ($pastaDeBusca in $pastasDeBusca) {
+        if (-not (Test-Path -LiteralPath $pastaDeBusca)) { continue }
+        foreach ($candidato in Get-ChildItem -LiteralPath $pastaDeBusca -Directory) {
+            if ((VersaoDoJdk $candidato.FullName) -eq $versao) { return $candidato.FullName }
+        }
+    }
+    Falha "nao achei JDK $versao (procurei no JAVA_HOME e em $($pastasDeBusca -join '; '))."
+}
+
+function DevolverJavaHome {
+    if ($null -eq $javaHomeDaSessao) { ApagarVariavel 'JAVA_HOME' } else { $env:JAVA_HOME = $javaHomeDaSessao }
 }
 
 function PortaAberta([int]$porta) {
@@ -155,6 +194,7 @@ function SubirAmbiente {
     ExigirComando 'npm'
     CarregarAmbiente $arquivoDeAmbiente
     ExigirVariaveisDosServicos
+    $jdk = LocalizarJdk $VERSAO_DO_JAVA $javaHomeDaSessao $PASTAS_COM_JDK
 
     Passo '1/4 Docker'
     docker info *> $null
@@ -164,9 +204,11 @@ function SubirAmbiente {
     docker @composeDoHub up -d --wait --wait-timeout $LIMITE_DO_COMPOSE_SEGUNDOS
     if ($LASTEXITCODE -ne 0) { Falha 'o docker compose nao ficou healthy (ver acima). Detalhe: docker compose --env-file .env.local ps' }
 
-    Passo '3/4 APIs (uma janela por servico)'
+    Passo "3/4 APIs (uma janela por servico, JDK $VERSAO_DO_JAVA em $jdk)"
     ExigirPortasLivres
+    $env:JAVA_HOME = $jdk
     foreach ($servico in $SERVICOS) { SubirServico $servico }
+    DevolverJavaHome
     foreach ($servico in $SERVICOS) { EsperarServico $servico }
 
     Passo "4/4 Front (Vite, porta $PORTA_DO_FRONT)"
@@ -186,5 +228,6 @@ try {
     exit 1
 } finally {
     EsquecerAmbiente
+    DevolverJavaHome
     Pop-Location
 }
